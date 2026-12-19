@@ -1,0 +1,32 @@
+# mentor and local notes
+mentor/
+
+# secrets
+.env
+*.env
+*.key
+
+# data downloaded from StatsBomb and others (large, licensed)
+data/
+*.parquet
+
+# Java
+target/
+.gradle/
+build/
+*.class
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# IDE
+.idea/
+.vscode/
