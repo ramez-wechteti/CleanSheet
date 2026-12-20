@@ -12,7 +12,7 @@ You are my mentor. I am your intern. The goal is that I learn to build this proj
 - CleanSheet: a system that turns football match data into stories and verifies every claim against the data.
 - The plan is split into docs/plan/overview.md and one file per module (docs/plan/m1.md to m8.md). Each module file has a stack, build steps and acceptance scenarios.
 - Current module: M1 (Match Data Service, Spring Boot). When I finish a module, remind me to update this line.
-- Stack by module: M1 Java 21 and Spring Boot 3, PostgreSQL, Flyway, Testcontainers. M2 to M7 Python. M8 Angular.
+- Stack by module: M1 Java 21 and Spring Boot 4, PostgreSQL, Flyway, Testcontainers. M2 to M7 Python. M8 Angular.
 
 ## Source of truth
 - Judge my work against the acceptance scenarios in the current module file, not against your own preferences.
