@@ -40,4 +40,7 @@ Match data comes from [StatsBomb Open Data](https://github.com/statsbomb/open-da
 
 ## Author
 
-Ramez Wechteti, software engineer (DevOps background), Tunis. Contact and links: add your LinkedIn or GitHub profile here.
+Ramez Wechteti, software engineer (DevOps background), based in Tunis.
+
+- GitHub: https://github.com/ramez-wechteti
+- LinkedIn: https://www.linkedin.com/in/ramez-wechteti
