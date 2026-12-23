@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -32,10 +31,5 @@ public class Competition {
     @Column(name = "country_name", length = Integer.MAX_VALUE)
     private String countryName;
 
-    @Column(name = "match_updated")
-    private OffsetDateTime matchUpdated;
-
-    @Column(name = "match_available")
-    private OffsetDateTime matchAvailable;
 
 }

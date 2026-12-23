@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @Entity
@@ -23,5 +25,11 @@ public class CompetitionSeason {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "season_id", nullable = false)
     private Season season;
+
+    @Column(name = "match_updated")
+    private LocalDateTime matchUpdated;
+
+    @Column(name = "match_available")
+    private LocalDateTime matchAvailable;
 
 }

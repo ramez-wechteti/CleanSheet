@@ -1,6 +1,5 @@
 package com.ramez.matchdataservice.service;
 
-import com.ramez.matchdataservice.exception.ResourceExistException;
 import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.ICompetitionService;
 import com.ramez.matchdataservice.model.Competition;
@@ -32,8 +31,6 @@ public class CompetitionService implements ICompetitionService {
             existing.setCompetitionName(competition.getCompetitionName());
             existing.setCompetitionGender(competition.getCompetitionGender());
             existing.setCountryName(competition.getCountryName());
-            existing.setMatchUpdated(competition.getMatchUpdated());
-            existing.setMatchAvailable(competition.getMatchAvailable());
 
             return competitionRepo.save(existing);
         }
