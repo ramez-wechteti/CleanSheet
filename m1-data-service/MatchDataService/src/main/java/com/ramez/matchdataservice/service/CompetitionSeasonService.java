@@ -1,5 +1,6 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.ICompetitionSeasonService;
 import com.ramez.matchdataservice.model.Competition;
 import com.ramez.matchdataservice.model.CompetitionSeason;
@@ -20,6 +21,12 @@ public class CompetitionSeasonService implements ICompetitionSeasonService {
     private final SeasonService seasonService;
     private final CompetitionSeasonRepo competitionSeasonRepo;
     private final CompetitionService competitionService;
+
+    @Override
+    public CompetitionSeason getByID(CompetitionSeasonId competitionSeasonID) {
+        return competitionSeasonRepo.findById(competitionSeasonID)
+                .orElseThrow(() -> new ResourceNotFoundException("Competition-season relationship not found"));
+    }
 
     @Override
     @Transactional
