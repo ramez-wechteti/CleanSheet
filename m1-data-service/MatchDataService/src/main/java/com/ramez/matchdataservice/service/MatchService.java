@@ -1,5 +1,6 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.IMatchService;
 import com.ramez.matchdataservice.model.Match;
 import com.ramez.matchdataservice.repository.MatchRepo;
@@ -13,6 +14,13 @@ import java.util.Optional;
 public class MatchService implements IMatchService {
 
     private final MatchRepo matchRepo;
+
+
+    @Override
+    public Match findByStatsbombid(Long statsbombid) {
+        return matchRepo.findByStatsbombId(statsbombid)
+                .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+    }
 
     @Override
     public Match save(Match match) {

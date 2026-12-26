@@ -30,6 +30,7 @@ public class Match {
     private Long statsbombId;
 
     @NotNull
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumns({
             @JoinColumn(name = "competition_id", referencedColumnName = "competition_id", nullable = false),
@@ -47,11 +48,13 @@ public class Match {
     private LocalTime kickOff;
 
     @NotNull
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "home_team_id", nullable = false)
     private Team homeTeam;
 
     @NotNull
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "away_team_id", nullable = false)
     private Team awayTeam;
