@@ -18,9 +18,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.InputStream;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -71,6 +69,8 @@ public class PlayerLineupIngestionService implements ApplicationRunner {
         log.info("Starting the injection of Lineup with its players and their positions...");
         Resource[] files = resolver.getResources("classpath*:data/lineups/*.json");
 
+        Map<Long, Player> players = new HashMap<>();
+
         for(Resource datafile : files) {
             if (!datafile.isReadable()) {
                 continue;
@@ -114,8 +114,15 @@ public class PlayerLineupIngestionService implements ApplicationRunner {
                         player.setPlayerCountry(readNullableString(lineup.path("country"), "name"));
                         //player.setPlayerCountry(lineup.path("country").path("name").asString());
 
+                        Player savedPlayer = players.get(player.getStatsbombPlayerId());
+                        if(savedPlayer == null) {
+                            savedPlayer = playerService.save(player);
+                            players.put(savedPlayer.getStatsbombPlayerId(), savedPlayer);
+
+                        }
+
                         //saving a player instance
-                        Player savedPlayer = playerService.save(player);
+                        //Player savedPlayer = playerService.save(player);
                         //log.info("Saving this player {} : ", savedPlayer);
 
                         lineupEntry.setPlayer(savedPlayer);
