@@ -1,5 +1,6 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.IPlayerService;
 import com.ramez.matchdataservice.model.Player;
 import com.ramez.matchdataservice.repository.PlayerRepo;
@@ -13,6 +14,12 @@ import java.util.Optional;
 public class PlayerService implements IPlayerService {
 
     private PlayerRepo playerRepo;
+
+    @Override
+    public Player findByStatsbombId(Long statsbombId) {
+        return playerRepo.findByStatsbombPlayerId(statsbombId)
+                .orElseThrow(() -> new ResourceNotFoundException("Player not found"));
+    }
 
     @Override
     public Player save(Player player) {
