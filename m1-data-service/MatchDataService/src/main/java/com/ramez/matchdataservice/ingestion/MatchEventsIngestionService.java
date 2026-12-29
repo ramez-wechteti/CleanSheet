@@ -93,7 +93,10 @@ public class MatchEventsIngestionService implements ApplicationRunner {
         Map<Long, Player> players = new HashMap<>();
         Map<Long, Team> teams = new HashMap<>();
 
+        int processedFiles = 0;
+
         for(Resource datafile : files) {
+            long start = System.currentTimeMillis();
             if (!datafile.isReadable()) {
                 continue;
             }
@@ -116,8 +119,12 @@ public class MatchEventsIngestionService implements ApplicationRunner {
                     continue;
                 }
 
+                List<MatchEvent> events = new ArrayList<>();
+
                 for (JsonNode event : jsonData) {
                     MatchEvent matchEvent = new MatchEvent();
+
+                    matchEvent.setMatch(match);
 
                     matchEvent.setSourceEventId(
                             UUID.fromString(event.path("id").asString())
@@ -267,13 +274,22 @@ public class MatchEventsIngestionService implements ApplicationRunner {
 
 
 
-
-                    matchEventService.save(matchEvent);
+                    //log.info("Event : {}", matchEvent);
+                    //matchEventService.save(matchEvent);
+                    events.add(matchEvent);
                 }
 
-            }
+                matchEventService.saveAll(events);
 
-            break;
+            }
+            long elapsed = System.currentTimeMillis() - start;
+
+            log.info("Processed {} in {} ms", datafile.getFilename(), elapsed);
+            processedFiles++;
+
+            if (processedFiles >= 16) {
+                break;
+            }
         }
 
         log.info("Done injecting Match events");

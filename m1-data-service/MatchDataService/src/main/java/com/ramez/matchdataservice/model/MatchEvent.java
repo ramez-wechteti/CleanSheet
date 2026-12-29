@@ -19,10 +19,20 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "match_events")
+@ToString
 @NoArgsConstructor
 public class MatchEvent {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "match_event_seq"
+    )
+    @SequenceGenerator(
+            name = "match_event_seq",
+            sequenceName = "match_events_id_seq",
+            schema = "public",
+            allocationSize = 50
+    )
     @Column(name = "id", nullable = false)
     private Long id;
 

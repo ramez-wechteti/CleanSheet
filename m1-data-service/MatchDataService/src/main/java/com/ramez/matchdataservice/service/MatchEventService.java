@@ -5,8 +5,11 @@ import com.ramez.matchdataservice.model.MatchEvent;
 import com.ramez.matchdataservice.repository.MatchEventRepo;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -15,6 +18,7 @@ public class MatchEventService implements IMatchEventService {
     private final MatchEventRepo matchEventRepo;
 
     @Override
+    @Transactional
     public MatchEvent save(MatchEvent matchEvent) {
 
         Optional<MatchEvent> me =  matchEventRepo.findBySourceEventIdIs(
@@ -23,27 +27,75 @@ public class MatchEventService implements IMatchEventService {
 
         if(me.isPresent()) {
             MatchEvent existing = me.get();
-            existing.setMatch(matchEvent.getMatch());
-            existing.setEventIndex(matchEvent.getEventIndex());
-            existing.setEventTimestamp(matchEvent.getEventTimestamp());
-            existing.setMinute(matchEvent.getMinute());
-            existing.setSecond(matchEvent.getSecond());
-            existing.setPeriod(matchEvent.getPeriod());
-            existing.setType(matchEvent.getType());
-            existing.setTypeDetails(matchEvent.getTypeDetails());
-            existing.setLocation(matchEvent.getLocation());
-            existing.setPossession(matchEvent.getPossession());
-            existing.setPossessionTeam(matchEvent.getPossessionTeam());
-            existing.setPlayPattern(matchEvent.getPlayPattern());
-            existing.setTeam(matchEvent.getTeam());
-            existing.setPlayer(matchEvent.getPlayer());
-            existing.setDuration(matchEvent.getDuration());
-            existing.setPosition(matchEvent.getPosition());
+            updateExistingEvent(existing, matchEvent);
 
             return matchEventRepo.save(existing);
 
 
         }
         return matchEventRepo.save(matchEvent);
+    }
+
+    @Override
+    @Transactional
+    public void saveAll(List<MatchEvent> events) {
+        if (events == null || events.isEmpty()) {
+            return;
+        }
+
+        // 1. Extract incoming event UUIDs
+        List<UUID> sourceEventIds = events.stream()
+                .map(MatchEvent::getSourceEventId)
+                .toList();
+
+        // 2. Fetch all existing events in one query
+        Map<UUID, MatchEvent> existingEvents =
+                matchEventRepo.findAllBySourceEventIdIn(sourceEventIds)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                MatchEvent::getSourceEventId,
+                                Function.identity()
+                        ));
+
+        List<MatchEvent> newEvents = new ArrayList<>();
+
+        // 3. Separate new events from existing ones
+        for (MatchEvent incoming : events) {
+
+            MatchEvent existing =
+                    existingEvents.get(incoming.getSourceEventId());
+
+            if (existing == null) {
+                newEvents.add(incoming);
+            } else {
+                updateExistingEvent(existing, incoming);
+            }
+        }
+
+        // 4. Insert all new events
+        matchEventRepo.saveAll(newEvents);
+    }
+
+
+    private void updateExistingEvent(
+            MatchEvent existing,
+            MatchEvent incoming
+    ) {
+        existing.setMatch(incoming.getMatch());
+        existing.setEventIndex(incoming.getEventIndex());
+        existing.setEventTimestamp(incoming.getEventTimestamp());
+        existing.setMinute(incoming.getMinute());
+        existing.setSecond(incoming.getSecond());
+        existing.setPeriod(incoming.getPeriod());
+        existing.setType(incoming.getType());
+        existing.setTypeDetails(incoming.getTypeDetails());
+        existing.setLocation(incoming.getLocation());
+        existing.setPossession(incoming.getPossession());
+        existing.setPossessionTeam(incoming.getPossessionTeam());
+        existing.setPlayPattern(incoming.getPlayPattern());
+        existing.setTeam(incoming.getTeam());
+        existing.setPlayer(incoming.getPlayer());
+        existing.setDuration(incoming.getDuration());
+        existing.setPosition(incoming.getPosition());
     }
 }
