@@ -1,12 +1,17 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.dto.*;
 import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.IMatchService;
+import com.ramez.matchdataservice.model.LineupEntry;
 import com.ramez.matchdataservice.model.Match;
+import com.ramez.matchdataservice.repository.LineupEntryRepo;
 import com.ramez.matchdataservice.repository.MatchRepo;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -14,6 +19,7 @@ import java.util.Optional;
 public class MatchService implements IMatchService {
 
     private final MatchRepo matchRepo;
+    private final LineupEntryRepo lineupEntryRepo;
 
 
     @Override
@@ -47,6 +53,39 @@ public class MatchService implements IMatchService {
             return matchRepo.save(existing);
         }
         return matchRepo.save(match);
+    }
+
+    @Override
+    public MatchResponseDto findById(Long id) {
+
+        Match m = matchRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Match not found"));
+        List<LineupEntry> lineupEntries = lineupEntryRepo.findByMatchId(m.getId());
+
+        List<LineupEntryDto> le = new ArrayList<>();
+
+        for (LineupEntry lineupEntry : lineupEntries) {
+            le.add(new LineupEntryDto(lineupEntry));
+        }
+
+        CompetitionSeasonDto cs = new CompetitionSeasonDto(
+                new CompetitionDto(m.getCompetitionSeason().getCompetition()),
+                new SeasonDto(m.getCompetitionSeason().getSeason())
+        );
+
+
+
+        return new MatchResponseDto(
+                cs,
+                m.getMatchDate(),
+                m.getKickOff(),
+                new TeamDto(m.getHomeTeam()),
+                new TeamDto(m.getAwayTeam()),
+                m.getHomeScore(),
+                m.getAwayScore(),
+                m.getCompetitionStage(),
+                le
+        );
     }
 
 
