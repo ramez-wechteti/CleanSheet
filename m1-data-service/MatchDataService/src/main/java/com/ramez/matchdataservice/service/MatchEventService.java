@@ -1,9 +1,15 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.dto.MatchEventDto;
 import com.ramez.matchdataservice.interfaces.IMatchEventService;
+import com.ramez.matchdataservice.model.Match;
 import com.ramez.matchdataservice.model.MatchEvent;
 import com.ramez.matchdataservice.repository.MatchEventRepo;
+import com.ramez.matchdataservice.specification.MatchEventSpecification;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,6 +80,39 @@ public class MatchEventService implements IMatchEventService {
 
         // 4. Insert all new events
         matchEventRepo.saveAll(newEvents);
+    }
+
+    @Override
+    public Page<MatchEventDto> findByMatchId(Long matchId,
+                                             String eventType,
+                                             Short period,
+                                             Short startMinute,
+                                             Short endMinute,
+                                             Pageable pageable) {
+
+        Specification<MatchEvent> spec = null;
+
+        if(matchId == null) {
+            return Page.empty();
+        }
+
+        spec = MatchEventSpecification.hasMatch(matchId);
+
+        if(eventType != null && !eventType.isBlank()) {
+            spec = spec.and(MatchEventSpecification.hasType(eventType));
+        }
+
+        if(period != null) {
+            spec = spec.and(MatchEventSpecification.hasPeriod(period));
+        }
+
+        if(startMinute != null && endMinute != null) {
+            spec = spec.and(MatchEventSpecification.rangeMinutes(startMinute, endMinute));
+        }
+
+        Page<MatchEvent> events = matchEventRepo.findAll(spec, pageable);
+
+        return events.map(MatchEventDto::new);
     }
 
 
