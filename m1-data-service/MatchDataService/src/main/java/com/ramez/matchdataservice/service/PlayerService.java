@@ -1,5 +1,6 @@
 package com.ramez.matchdataservice.service;
 
+import com.ramez.matchdataservice.dto.PlayerDto;
 import com.ramez.matchdataservice.exception.ResourceNotFoundException;
 import com.ramez.matchdataservice.interfaces.IPlayerService;
 import com.ramez.matchdataservice.model.Player;
@@ -7,6 +8,7 @@ import com.ramez.matchdataservice.repository.PlayerRepo;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -36,5 +38,13 @@ public class PlayerService implements IPlayerService {
         }
 
         return playerRepo.save(player);
+    }
+
+    @Override
+    public List<PlayerDto> searchPlayers(String search) {
+
+        List<Player> players = playerRepo.findByPlayerNameContainingIgnoreCase(search);
+
+        return players.stream().map(PlayerDto::new).toList();
     }
 }
